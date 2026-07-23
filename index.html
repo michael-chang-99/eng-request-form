@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engineering Request</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f7fa;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 640px;
+      padding: 40px;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .category-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+      font-size: 14px;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .category-btn:hover {
+      border-color: #6366f1;
+      background: #f5f3ff;
+    }
+
+    .category-btn.selected {
+      border-color: #6366f1;
+      background: #eef2ff;
+      color: #4338ca;
+    }
+
+    .category-btn .icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .category-btn .label-wrap .name {
+      display: block;
+      font-weight: 600;
+    }
+
+    .category-btn .label-wrap .desc {
+      display: block;
+      font-size: 11px;
+      color: #9ca3af;
+      font-weight: 400;
+      margin-top: 1px;
+    }
+
+    .category-btn.selected .label-wrap .desc {
+      color: #818cf8;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #111827;
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #6366f1;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .priority-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .priority-opt {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b7280;
+      transition: all 0.15s;
+    }
+
+    .priority-opt:hover { border-color: #d1d5db; }
+    .priority-opt.p-low.selected    { border-color: #10b981; background: #ecfdf5; color: #065f46; }
+    .priority-opt.p-medium.selected { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+    .priority-opt.p-high.selected   { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+
+    .hint {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 8px;
+    }
+
+    .submit-btn:hover { background: #4f46e5; }
+    .submit-btn:disabled { background: #a5b4fc; cursor: not-allowed; }
+
+    .success {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .success .check { font-size: 48px; margin-bottom: 16px; }
+    .success h2 { font-size: 20px; color: #111827; margin-bottom: 8px; }
+    .success p { color: #6b7280; font-size: 14px; }
+    .success .new-btn {
+      margin-top: 24px;
+      padding: 10px 24px;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #f3f4f6;
+      margin: 24px 0;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9ca3af;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div id="form-view">
+    <div class="logo">Engineering Request</div>
+    <div class="subtitle">Submit a request to the engineering team — we'll get back to you in Slack.</div>
+
+    <div class="section-title">What kind of request is this?</div>
+    <div class="categories">
+      <button type="button" class="category-btn" data-value="bug">
+        <span class="icon">🐛</span>
+        <span class="label-wrap">
+          <span class="name">Bug / Something broken</span>
+          <span class="desc">A feature isn't working as expected</span>
+        </span>
+      </button>
+      <button type="button" class="category-btn" data-value="feature">
+        <span class="icon">✨</span>
+        <span class="label-wrap">
+          <span class="name">New Feature</span>
+          <span class="desc">Build something that doesn't exist yet</span>
+        </span>
+      </button>
+      <button type="button" class="category-btn" data-value="data">
+        <span class="icon">📊</span>
+        <span class="label-wrap">
+          <span class="name">Data / Reporting</span>
+          <span class="desc">Dashboard, metric, or data export</span>
+        </span>
+      </button>
+      <button type="button" class="category-btn" data-value="access">
+        <span class="icon">🔑</span>
+        <span class="label-wrap">
+          <span class="name">Access / Permissions</span>
+          <span class="desc">Needs access to a tool or system</span>
+        </span>
+      </button>
+      <button type="button" class="category-btn" data-value="content">
+        <span class="icon">✏️</span>
+        <span class="label-wrap">
+          <span class="name">Content / Copy Change</span>
+          <span class="desc">Update text, images, or static content</span>
+        </span>
+      </button>
+      <button type="button" class="category-btn" data-value="integration">
+        <span class="icon">🔗</span>
+        <span class="label-wrap">
+          <span class="name">Integration / API</span>
+          <span class="desc">Connect a tool or third-party service</span>
+        </span>
+      </button>
+      <button type="button" class="category-btn" data-value="performance">
+        <span class="icon">⚡</span>
+        <span class="label-wrap">
+          <span class="name">Performance / Speed</span>
+          <span class="desc">Something is slow or resource-heavy</span>
+        </span>
+      </button>
+      <button type="button" class="category-btn" data-value="other">
+        <span class="icon">💬</span>
+        <span class="label-wrap">
+          <span class="name">Other / Not sure</span>
+          <span class="desc">Describe it and we'll figure it out</span>
+        </span>
+      </button>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="field">
+      <label for="title">Summary <span style="color:#ef4444">*</span></label>
+      <input type="text" id="title" placeholder="One sentence describing the request" maxlength="120" />
+    </div>
+
+    <div class="field">
+      <label for="description">Details</label>
+      <textarea id="description" placeholder="What's happening? What should happen instead? Any relevant links, screenshots, or context."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Priority</label>
+      <div class="priority-row">
+        <div class="priority-opt p-low" data-value="low">🟢 Low</div>
+        <div class="priority-opt p-medium selected" data-value="medium">🟡 Medium</div>
+        <div class="priority-opt p-high" data-value="high">🔴 High</div>
+      </div>
+      <div class="hint">High = blocks work today. Medium = needed this week. Low = whenever.</div>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="field">
+      <label for="name">Your name <span style="color:#ef4444">*</span></label>
+      <input type="text" id="name" placeholder="Jane Smith" />
+    </div>
+
+    <div class="field">
+      <label for="email">Your email</label>
+      <input type="email" id="email" placeholder="jane@realtor.com" />
+      <div class="hint">Optional — in case we need to follow up before Slack.</div>
+    </div>
+
+    <div class="error-msg" id="error-msg">Please select a category and fill in the summary and your name.</div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitForm()">Send to Engineering →</button>
+  </div>
+
+  <div class="success" id="success-view">
+    <div class="check">✅</div>
+    <h2>Request sent!</h2>
+    <p>Your request has been posted to the engineering Slack channel.<br/>Someone will follow up with you shortly.</p>
+    <button class="new-btn" onclick="resetForm()">Submit another request</button>
+  </div>
+</div>
+
+<script>
+  const WEBHOOK_URL = 'YOUR_SLACK_WEBHOOK_URL'; // replace with actual webhook
+
+  let selectedCategory = null;
+  let selectedPriority = 'medium';
+
+  const categoryLabels = {
+    bug: '🐛 Bug / Something broken',
+    feature: '✨ New Feature',
+    data: '📊 Data / Reporting',
+    access: '🔑 Access / Permissions',
+    content: '✏️ Content / Copy Change',
+    integration: '🔗 Integration / API',
+    performance: '⚡ Performance / Speed',
+    other: '💬 Other / Not sure',
+  };
+
+  const priorityEmoji = { low: '🟢 Low', medium: '🟡 Medium', high: '🔴 High' };
+
+  document.querySelectorAll('.category-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedCategory = btn.dataset.value;
+    });
+  });
+
+  document.querySelectorAll('.priority-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.priority-opt').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selectedPriority = opt.dataset.value;
+    });
+  });
+
+  async function submitForm() {
+    const title = document.getElementById('title').value.trim();
+    const description = document.getElementById('description').value.trim();
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const errorMsg = document.getElementById('error-msg');
+
+    if (!selectedCategory || !title || !name) {
+      errorMsg.style.display = 'block';
+      return;
+    }
+
+    errorMsg.style.display = 'none';
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    const payload = {
+      blocks: [
+        {
+          type: 'header',
+          text: { type: 'plain_text', text: '📋 New Engineering Request' }
+        },
+        {
+          type: 'section',
+          fields: [
+            { type: 'mrkdwn', text: `*Category:*\n${categoryLabels[selectedCategory]}` },
+            { type: 'mrkdwn', text: `*Priority:*\n${priorityEmoji[selectedPriority]}` },
+          ]
+        },
+        {
+          type: 'section',
+          text: { type: 'mrkdwn', text: `*Summary:*\n${title}` }
+        },
+        ...(description ? [{
+          type: 'section',
+          text: { type: 'mrkdwn', text: `*Details:*\n${description}` }
+        }] : []),
+        {
+          type: 'context',
+          elements: [
+            { type: 'mrkdwn', text: `Submitted by *${name}*${email ? ` (${email})` : ''}` }
+          ]
+        }
+      ]
+    };
+
+    try {
+      await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      document.getElementById('form-view').style.display = 'none';
+      document.getElementById('success-view').style.display = 'block';
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = 'Send to Engineering →';
+      errorMsg.textContent = 'Failed to send. Please try again or ping the eng team directly in Slack.';
+      errorMsg.style.display = 'block';
+    }
+  }
+
+  function resetForm() {
+    document.getElementById('form-view').style.display = 'block';
+    document.getElementById('success-view').style.display = 'none';
+    document.getElementById('title').value = '';
+    document.getElementById('description').value = '';
+    document.getElementById('name').value = '';
+    document.getElementById('email').value = '';
+    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('selected'));
+    document.querySelectorAll('.priority-opt').forEach(o => o.classList.remove('selected'));
+    document.querySelector('.priority-opt.p-medium').classList.add('selected');
+    selectedCategory = null;
+    selectedPriority = 'medium';
+    document.getElementById('submit-btn').disabled = false;
+    document.getElementById('submit-btn').textContent = 'Send to Engineering →';
+  }
+</script>
+</body>
+</html>
